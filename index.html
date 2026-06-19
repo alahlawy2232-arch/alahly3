@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق الاختبارات التفاعلية - د. سامح إبراهيم</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --container-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary-color: #3b82f6;
+            --primary-hover: #2563eb;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --accent-color: #8b5cf6;
+            --border-color: #334155;
+        }
+
+        .light-mode {
+            --bg-color: #f1f5f9;
+            --container-bg: #ffffff;
+            --text-color: #0f172a;
+            --text-muted: #64748b;
+            --primary-color: #1d4ed8;
+            --primary-hover: #1e40af;
+            --success-color: #047857;
+            --error-color: #b91c1c;
+            --accent-color: #6d28d9;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto 20px auto;
+            padding: 10px;
+        }
+
+        .theme-btn {
+            background-color: var(--container-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .theme-btn:hover {
+            border-color: var(--primary-color);
+        }
+
+        .main-container {
+            background-color: var(--container-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            margin: auto;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transform: translateY(0);
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-accent { background-color: var(--accent-color); }
+        .btn-accent:hover { background-color: #7c3aed; }
+
+        .hidden { display: none !important; }
+
+        /* الأنظمة الفرعية وشاشات الأسئلة */
+        .modes-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .progress-bar-container {
+            background-color: var(--border-color);
+            border-radius: 10px;
+            height: 12px;
+            width: 100%;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: var(--primary-color);
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: right;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success-color);
+            background-color: rgba(16, 185, 129, 0.15);
+            color: var(--success-color);
+        }
+
+        .option-btn.incorrect {
+            border-color: var(--error-color);
+            background-color: rgba(239, 68, 68, 0.15);
+            color: var(--error-color);
+        }
+
+        .explanation-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: right;
+            line-height: 1.6;
+            font-size: 1.05rem;
+            border-right: 5px solid;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .explanation-box.success {
+            background-color: rgba(16, 185, 129, 0.1);
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .explanation-box.error {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-color: var(--error-color);
+            color: var(--text-color);
+        }
+
+        .explanation-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        /* شاشة النهاية */
+        .results-score {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            margin: 20px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background-color: var(--bg-color);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-num {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .grade-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .blessing-box {
+            background-color: rgba(139, 92, 246, 0.1);
+            border: 1px dashed var(--accent-color);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 25px 0;
+            line-height: 1.8;
+            font-size: 1.1rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div style="font-weight: bold; font-size: 1.1rem;">أزمة تعليم أم أزمة مجتمع 📖</div>
+        <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">☀️ الوضع الفاتح</button>
+    </header>
+
+    <div class="main-container">
+        <div id="startScreen">
+            <h1>التطبيق التفاعلي الشامل للأسئلة</h1>
+            <p class="subtitle">مبني بالكامل على كتاب ومحاضرات الدكتور سامح إبراهيم.<br>يتضمن الأسئلة الشاملة وفصل خطة البحث العلمي والميد تيرم بنظام (صح / خطأ).</p>
+            <button class="btn" onclick="showModesScreen()">ابدأ الاختبار الآن 🎯</button>
+        </div>
+
+        <div id="modesScreen" class="hidden">
+            <h1>اختر مسار الاختبار</h1>
+            <p class="subtitle">يرجى تحديد أحد المسارات التفاعلية الثلاثة للبدء في الإجابة:</p>
+            <div class="modes-grid">
+                <button class="btn btn-accent" onclick="startQuiz('comprehensive')">1. اختبار شامل (50 سؤالاً على كل الفصول والميد تيرم)</button>
+                <button class="btn" onclick="startQuiz('research_plan')">2. اختبار خطة البحث (أسئلة مخصصة لخطوات وأدوات البحث العلمي)</button>
+                <button class="btn btn-accent" onclick="startQuiz('midterm')">3. اختبار أسئلة الدكتور للميد تيرم كاملة (28 سؤالاً)</button>
+            </div>
+            <button class="btn" style="margin-top: 20px; background-color: var(--border-color);" onclick="goBackToStart()">رجوع للرئيسية</button>
+        </div>
+
+        <div id="quizScreen" class="hidden">
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="question-meta">
+                <span id="questionCategory">المسار: الشامل</span>
+                <span id="questionCounter">السؤال 1 من 50</span>
+            </div>
+            <div class="question-text" id="questionText">جاري تحميل نص السؤال...</div>
+            
+            <div class="options-container">
+                <button class="option-btn" id="optionTrue" onclick="submitAnswer(true)">
+                    <span>عبارة صحيحة ✔️</span>
+                </button>
+                <button class="option-btn" id="optionFalse" onclick="submitAnswer(false)">
+                    <span>عبارة خاطئة ❌</span>
+                </button>
+            </div>
+
+            <div id="explanationBox" class="explanation-box hidden">
+                <div class="explanation-title" id="explanationTitle">التوضيح والشرح العلمي:</div>
+                <div id="explanationText">هنا يظهر الشرح...</div>
+                <button class="btn" id="nextBtn" style="margin-top: 15px; margin-bottom: 0;" onclick="nextQuestion()">السؤال التالي ⬅️</button>
+            </div>
+        </div>
+
+        <div id="resultScreen" class="hidden">
+            <h1>تقرير الأداء النهائي</h1>
+            <div class="results-score" id="finalScoreText">0%</div>
+            <div class="grade-text" id="finalGradeText">التقدير: جاري الحساب</div>
+            
+            <div class="stats-grid">
+                <div class="stat-card" style="border-top: 4px solid var(--success-color);">
+                    <div style="color: var(--success-color); font-weight: bold;">الإجابات الصحيحة</div>
+                    <div class="stat-num" id="correctStatsNum">0</div>
+                </div>
+                <div class="stat-card" style="border-top: 4px solid var(--error-color);">
+                    <div style="color: var(--error-color); font-weight: bold;">الإجابات الخاطئة</div>
+                    <div class="stat-num" id="incorrectStatsNum">0</div>
+                </div>
+            </div>
+
+            <div class="blessing-box">
+                <p style="font-weight: bold; font-size: 1.2rem; color: var(--primary-color); margin-bottom: 10px;">نتمنى لكم التوفيق والنجاح والسداد من الله في كل خطواتك 🌟</p>
+                <p style="font-style: italic;">"اللهم إنّا نسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً. اللهم سهّل ما صعب، وافتح علينا فتوح العارفين بفضلك وكرمك يا أكرم الأكرمين."</p>
+                <p style="margin-top: 10px; font-weight: bold; font-size: 0.95rem; color: var(--text-muted);">🤍 لا تنسونا بالدعاء خالصاً من قلوبكم 🤍</p>
+            </div>
+
+            <button class="btn" onclick="restartApp()">إعادة تشغيل البرنامج 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // بنك الأسئلة الشامل (50 سؤالاً حقيقياً من واقع محتوى ملفات د. سامح)
+        const allQuestionsBank = [
+            // أسئلة الميد تيرم الشهيرة (28 سؤالاً)
+            { id: 1, type: "midterm", question: "شهد المجتمع المصري عبر السنوات الماضية حركة تربوية تهدف للانتقال بالتعليم من ثقافة الصمت والذاكرة إلى تعليم ديمقراطي يفجر الإبداع.", answer: true, exp: "صحيح؛ شهد المجتمع محاولات جادة للانتقال بالتعليم من التلقين وحفظ المعلومات إلى تعليم ديمقراطي حواري تفاعلي." },
+            { id: 2, type: "midterm", question: "تعتبر إشكالية عدم استيعاب التعليم الأساسي لجميع الأطفال أحد أبعاد إشكالية الطلب المجتمعي في مصر.", answer: true, exp: "صحيح؛ لا يزال الاستيعاب الكامل لجميع الأطفال يمثل تحدياً وعبئاً على منظومة التعليم الأساسي." },
+            { id: 3, type: "midterm", question: "يرى فريري أن التعليم البنكي يعزز الروح النقدية لدى المتعلم ويجعله فاعلاً في مجتمعه.", answer: false, exp: "خطأ؛ التعليم البنكي (التلقيني) عند فريري يطمس الروح النقدية ويهدم القدرة على الابتكار ويحول المتعلم إلى كائن سلبي متلقٍ." },
+            { id: 4, type: "midterm", question: "ترتبط ثقافة التلقين ارتباطاً وثيقاً بانتشار النزعات الراديكالية والتعصب داخل المؤسسات التعليمية.", answer: true, exp: "صحيح؛ لأن التلقين يرسخ الفكر الأحادي ويرفض الحوار والاختلاف، مما يفرز عقولاً متزمتة سريعة الانفعال والتعصب." },
+            { id: 5, type: "midterm", question: "تكمن أهمية الحوار في التعليم كونه يساعد المتعلم على تحقيق التفاعل والإيجابية والثقة بالنفس.", answer: true, exp: "صحيح؛ الحوار ينقل المتعلم من السلبية إلى التفاعل المستمر، ويكسبه مهارات الاستنتاج وبناء الشخصية المتزنة." },
+            { id: 6, type: "midterm", question: "ينبغي أن يتوفر في الحوار الجيد الموضوعية القائمة على ربط الأسباب بمسبباتها العقلية.", answer: true, exp: "صحيح؛ الحوار العقلاني يبتعد عن الذاتية والأحكام القطعية والتعصب المتسرع، ويستند لربط الأسباب منطقياً." },
+            { id: 7, type: "midterm", question: "توجد علاقة وثيقة بين انتشار حركات الإرهاب والعنف وغياب الحوار العقلاني المنظم في التعليم.", answer: true, exp: "صحيح؛ غياب قنوات الحوار داخل المدارس يدفع الشباب لتبني حلول عنيفة وعقليات أحادية متطرفة." },
+            { id: 8, type: "midterm", question: "يجعل التلقين المستمر المتعلم يميل دائماً إلى قبول الرأي الواحد ورفض التعددية.", answer: true, exp: "صحيح؛ التلقين يقوم على حقيقة واحدة نهائية يقدمها المعلم، وبالتالي يلغي عقلية التعدد البديل للطلاب." },
+            { id: 9, type: "midterm", question: "الحوار هو الأساس الراسخ لتنمية مهارات التفكير الناقد والتفكير الإبداعي لدى الأفراد.", answer: true, exp: "صحيح؛ لأن التفكير الناقد يتطلب تفكيك الأفكار والجدل حولها، وهو ما تتيحه طريقة الحوار والمناقشة." },
+            { id: 10, type: "midterm", question: "يرى فريري أن مجتمعات العالم الثالث تعيش في مركز القيادة بالنسبة للعالم.", answer: false, exp: "خطأ؛ يرى فريري أن دول العالم الثالث تعيش في تبعية وظروف قهر تجعلها على الهامش وليست في قلب العالم." },
+            { id: 11, type: "midterm", question: "الخصومة الفكرية تعني بالضرورة الكراهية وعدم الاحترام المتبادل بين أطراف الحوار.", answer: false, exp: "خطأ؛ الخصومة الفكرية هي اختلاف الآراء والأفكار عقلانياً، ولا تعني الكراهية أو غياب الاحترام الإنساني." },
+            { id: 12, type: "midterm", question: "من لا يمتلك القدرة على الحوار العقلاني لا يمكن أن يتسم بالوعي الكافي والرشادة.", answer: true, exp: "صحيح؛ الحوار هو الأداة الكبرى للتعبير عن الوعي وممارسة التفكير المنطقي والرشيد." },
+            { id: 13, type: "midterm", question: "أثبتت دراسات الحوار العقلاني أن التعليم القائم على الحوار يكسب المتعلم ثباتاً انفعالياً وقدرة على نقاش المسلمات.", answer: true, exp: "صحيح؛ يساعد الحوار على التروي وعدم القفز العشوائي للنتائج، مما يمنح الفرد اتزاناً فكرياً وانفعالياً." },
+            { id: 14, type: "midterm", question: "يقصد بالتعليم المدني المجتمعي ذلك التعليم الذي يركز حصراً على المنفعة الأنانية الفردية فقط.", answer: false, exp: "خطأ؛ التعليم المدني يسعى لخدمة المجتمع والصالح العام والتماسك، بينما التعليم النفعي هو ما يركز على منفعة الفرد ككسب العيش." },
+            { id: 15, type: "midterm", question: "تعتبر المعلومات السياسية بمثابة 'عملة المواطنة' في ظل السياسات الديمقراطية المعاصرة.", answer: true, exp: "صحيح؛ المعلومات السياسية تمثل للمواطنة ما تمثله الأموال للاقتصاد، فلا مشاركة حقيقية بلا وعي ومعلومات." },
+            { id: 16, type: "midterm", question: "المواطنون ذوو المعرفة يشاركون في الحياة المدنية بصورة أقل من المواطنين ذوي المعرفة المحدودة.", answer: false, exp: "خطأ؛ المواطنون الأكثر معرفة ووعياً يشاركون بشكل أكبر وأكثر فاعلية في الأنشطة المدنية والسياسية." },
+            { id: 17, type: "midterm", question: "المدرسة الافتراضية عبر الإنترنت قد تؤدي إلى تلاشي دور المدارس التقليدية في تدريس العلوم النفعية كاللغات.", answer: true, exp: "صحيح؛ يرى الدكتور أن المدارس الافتراضية يمكنها تقديم المقررات الفردية النفعية، لكن تظل بحاجة للتربية المدنية الواقعية." },
+            { id: 18, type: "midterm", question: "تعتبر التربية المدنية في مجتمعاتنا العربية مجرد رفاهية تعليمية وليست قضية أمن قومي.", answer: false, exp: "خطأ؛ تمثل التربية المدنية والمواطنة قضية أمن قومي ووجود نظراً للتحديات وصراعات التحديث والتنمية الشاملة." },
+            { id: 19, type: "midterm", question: "من خصائص التعليم التلقيني أن المعلم هو الطرف الوحيد الفعال والمتحكم بالعملية برمتها.", answer: true, exp: "صحيح؛ يكون المعلم هو الفاعل التام، بينما يقتصر دور الطلاب على الاستماع السلبي والامتثال." },
+            { id: 20, type: "midterm", question: "يتميز التفكير الإبداعي بالطلاقة، وهي القدرة على توليد عدد كبير من البدائل والأفكار عند الاستجابة لمثير معين.", answer: true, exp: "صحيح؛ الطلاقة تعني غزارة الأفكار وسرعة استدعائها، وهي ركن أساسي من أركان الإبداع والتجاوز." },
+            { id: 21, type: "midterm", question: "المرونة الفكرية تعني تبني أنماط ذهنية محددة سلفاً وغير قابلة للتغيير مهما تغيرت الحاجة.", answer: false, exp: "خطأ؛ المرونة هي توليد أفكار متنوعة والتحول من فئة لأخرى، أما تبني الأنماط المحددة سلفاً فهو الجمود الذهني." },
+            { id: 22, type: "midterm", question: "تستمد الثقافة التقليدية السائدة بالمؤسسات التعليمية قوتها أحياناً من خطابات دينية لا تتسق مع روح العلم والعقل.", answer: true, exp: "صحيح؛ الخطاب الديني التقليدي الجامد القائم على الحفظ الأعمى يرسخ التلقين والتقديس ويرفض الإبداع والحوار العقلاني." },
+            { id: 23, type: "midterm", question: "أطلق فريري اسم 'التعليم البنكي' لتشبيه عقول التلاميذ بالمخازن أو الخزائن التي تودع فيها معلومات المعلم.", answer: true, exp: "صحيح؛ حيث يصبح المعلم هو المودع والطلاب هم الحسابات البنكية الفارغة التي تتلقى الإيداع فقط بلا تفكير." },
+            { id: 24, type: "midterm", question: "المعلمون في مصر يمارسون الديمقراطية بشكل دائم ومطلق داخل الصفوف دون أي نزعة سلطوية.", answer: false, exp: "خطأ؛ يشير الواقع التربوي المذكور إلى سيادة المناخ السلطوي وضعف الممارسات الديمقراطية الفعلية داخل بيئة الصف." },
+            { id: 25, type: "midterm", question: "شهد العالم منذ نهاية الحرب العالمية الثانية صراعات ومتغيرات حادة مثل انهيار الشيوعية في الاتحاد السوفيتي.", answer: true, exp: "صحيح؛ أحدث ذلك تحولات كبرى على المستويين العالمي والقومي، وألقى بظلاله على النظم التعليمية وسياستها." },
+            { id: 26, type: "midterm", question: "الثروة الحقيقية للشعوب في العصر الحالي تقاس بما تمتلكه من موارد طبيعية كالنفط والمعادن فقط.", answer: false, exp: "خطأ؛ تقاس الثروة الحقيقية بالثروة البشرية والعلماء وتفجير الطاقات الإبداعية من خلال النظم التعليمية المطورة." },
+            { id: 27, type: "midterm", question: "يقوم التراث الثقافي الموروث والتقليدي السائد في مجتمعاتنا على الطاعة التامة وتكريس الواقع القائم.", answer: true, exp: "صحيح؛ أدى هذا الموروث لسيادة ثقافة الصمت والخوف وجمود مهارات التفكير الناقد لفترات طويلة." },
+            { id: 28, type: "midterm", question: "الحوار السلبي هو الحوار الذي يحرص فيه كل طرف على سماع الآخر والوصول إلى نقطة اتفاق وتكامل فكري.", answer: false, exp: "خطأ؛ الحوار السلبي هو ألا يسمع كل طرف إلا صوت نفسه، ويرى الآخر عدواً يجب هزيمته والعصف به، مما يزيد الكراهية والخلاف."},
+
+            // أسئلة خطة البحث العلمي (12 سؤالاً متنوعاً ومكثفاً)
+            { id: 29, type: "research_plan", question: "تعتبر العينة العشوائية البسيطة عينة احتمالية تضمن تكافؤ الفرص لكل عنصر من عناصر مجتمع البحث الأصلي.", answer: true, exp: "صحيح؛ العينات الاحتمالية تمنح جميع الأفراد فرصاً متساوية ومعلومة للظهور في العينة بدون تحيز الباحث." },
+            { id: 30, type: "research_plan", question: "تحديد حدود البحث (الزمانية والمكانية والموضوعية) يعد تزييداً غير مبرر لحجم خطة البحث العلمي.", answer: false, exp: "خطأ؛ تحديد حدود البحث هو ركيزة أساسية لتوجيه تركيز الباحث وضمان دقة النتائج وعدم تشتت الجهد." },
+            { id: 31, type: "research_plan", question: "يعتبر المنهج التجريبي هو المنهج الأنسب عندما يهدف الباحث إلى وصف ظاهرة قائمة كما هي في الواقع تماماً.", answer: false, exp: "خطأ؛ المنهج الوصفي هو المسؤول عن وصف الظواهر كما هي، أما المنهج التجريبي فيقوم على ضبط المتغيرات وقياس الأثر." },
+            { id: 32, type: "research_plan", question: "الهدف الجوهري من تحديد مصطلحات البحث في الخطة هو توحيد المفاهيم والمصطلحات المستخدمة ومنع اللبس.", answer: true, exp: "صحيح؛ يضمن ذلك فهم القارئ للكلمات والمفاهيم بالمعنى الدقيق الإجرائي الذي يقصده الباحث في دراسته." },
+            { id: 33, type: "research_plan", question: "تعد أداة الاستبيان واختبار التحصيل من أدوات البحث الأساسية المستخدمة لجمع البيانات والمعلومات من الميدان.", answer: true, exp: "صحيح؛ تمثل الأدوات الوسائل الإجرائية لجمع البيانات، وتختلف باختلاف طبيعة وأهداف المشكلة البحثية." },
+            { id: 34, type: "research_plan", question: "يتم صياغة فرضيات البحث العلمي بناءً على تخمينات عشوائية محضة للباحث دون الاستناد لإطار نظري أو دراسات سابقة.", answer: false, exp: "خطأ؛ تُبنى الفروض على أسس علمية ودراسات سابقة وإطار نظري، وتعتبر حلولاً ذكية مؤقتة للمشكلة تخضع للاختبار الفعلي." },
+            { id: 35, type: "research_plan", question: "يتم اختيار مشكلة البحث العلمي وصياغتها بناءً على طبيعة وأهداف البحث وليس رغبة الباحث الشخصية المجردة.", answer: true, exp: "صحيح؛ المشكلة وأهدافها وما يفرضه الميدان العلمي والواقع التربوي هي الموجه الأساسي لاختيار وصياغة خطة البحث العلمي." },
+            { id: 36, type: "research_plan", question: "المنهج التاريخي هو المنهج العلمي المعني بنقد وفحص الوثائق والأحداث الماضية لفهم الحاضر والتنبؤ بالمستقبل.", answer: true, exp: "صحيح؛ يرتكز المنهج التاريخي على جمع الأدلة والوثائق التاريخية ونقدها داخلياً وخارجياً لاستخلاص الحقائق." },
+            { id: 37, type: "research_plan", question: "في خطة البحث العلمي، تشير 'أدوات البحث' إلى الخطوات الإحصائية والمعادلات التي يتم بها تحليل البيانات البرمجية.", answer: false, exp: "خطأ؛ تشير الأدوات لوسائل جمع البيانات كالمقابلة والاستبانة، أما المعادلات والأساليب فهي وسائل 'التحليل الإحصائي'." },
+            { id: 38, type: "research_plan", question: "الدراسات السابقة في خطة البحث تساعد الباحث في تجنب التكرار غير المفيد، وتبين له من حيث انتهى الآخرون.", answer: true, exp: "صحيح؛ تبرز الدراسات السابقة الفجوة البحثية وتمكن الباحث من بناء دراسته بشكل تكاملي مع بقية الجهود العلمية." },
+            { id: 39, type: "research_plan", question: "المنهج الإنشائي يُعد واحداً من المناهج العلمية المعتمدة والمعروفة عالمياً في البحوث التربوية والاجتماعية.", answer: false, exp: "خطأ؛ المناهج الأساسية هي الوصفي، التجريبي، التاريخي، بينما المنهج الإنشائي لا يعتبر منهجاً علمياً للبحث." },
+            { id: 40, type: "research_plan", question: "العينة العمدية (القصدية) هي نوع من العينات غير الاحتمالية التي يختار فيها الباحث أفراداً محددين لخدمة أهداف دراسته.", answer: true, exp: "صحيح؛ العينة العمدية تقع ضمن العينات اللااحتمالية وتعتمد على دراية الباحث ومواصفات خاصة يحتاجها في عينته للتحقق."},
+
+            // أسئلة بقية فصول الكتاب (الأول والثاني والثالث والرابع الشاملة - 10 أسئلة)
+            { id: 41, type: "chapters", question: "تعتمد التربية المدنية السليمة على ثلاثة مكونات رئيسية هي: المعرفة المدنية، المهارات المدنية، والاتجاهات المدنية.", answer: true, exp: "صحيح؛ هذه هي الثلاثية البنيوية التي تشكل المواطنة الواعية والسلوك الديمقراطي الراشد داخل المجتمع." },
+            { id: 42, type: "chapters", question: "تتضمن المهارات المدنية تنمية مستويات تفكير بلوم الثلاثة العليا: التحليل، التركيب، والتقويم.", answer: true, exp: "صحيح؛ هذه المهارات الفكرية العليا تمكن المواطن المسؤول والفعال من فرز الادعاءات وفحص القضايا العامة بوعي." },
+            { id: 43, type: "chapters", question: "مهارة الأصالة في التفكير الإبداعي تشير إلى القدرة على إضافة تفاصيل جديدة ومتنوعة للمشكلة المعروضة.", answer: false, exp: "خطأ؛ الإفاضة أو التوسع هي إضافة تفاصيل جديدة، أما الأصالة فتعني الخبرة والتفرد والتوصل لنتائج إبداعية فريدة غير مسبوقة." },
+            { id: 44, type: "chapters", question: "يقصد بمهارة العصف الذهني توليد وإنتاج أفكار وآراء إبداعية لوضع الذهن في حالة من الإثارة والجاهزية للتفكير.", answer: true, exp: "صحيح؛ العصف الذهني أداة رائعة لإنتاج حلول للمشكلات من خلال إثارة التفكير الجماعي والفردي بلا قيود مسبقة." },
+            { id: 45, type: "chapters", question: "تتصف المناهج التعليمية التقليدية في مصر بمرونتها الشديدة ومواكبتها لمتغيرات القرن الحادي والعشرين الرقمية.", answer: false, exp: "خطأ؛ تعاني المنظومة من جمود المحتوى المناهجي وطرائق التقويم التقليدية التي لا تزال تعتمد الحفظ والاستظهار الأعمى." },
+            { id: 46, type: "chapters", question: "أكد مؤتمر التربية المدنية المنعقد في مصر عام 1998 على أهمية قيام المدرسة بدور فعال في الإعداد للمواطنة.", answer: true, exp: "صحيح؛ طالبت التوصيات والمبادرات بضرورة تضمين مهارات السلوك الديمقراطي، لكن واجهت بعض التحديات في التطبيق الفعلي." },
+            { id: 47, type: "chapters", question: "تتكون خصائص المواطنة الوجدانية من مجموعة القيم السياسية مثل: الحرية، والعدالة، والمساواة، والانتماء للوطن.", answer: true, exp: "صحيح؛ الخصائص الوجدانية تعبر عن منظومة القيم والاتجاهات والمشاعر العميقة الداعمة للهوية والعدل الإنساني." },
+            { id: 48, type: "chapters", question: "من الآثار المترتبة على سيادة التعليم التلقيني تعميق إحساس الطلاب بالاغتراب والعجز وعدم القدرة على التأثير.", answer: true, exp: "صحيح؛ يشعر المتعلم بالتلقين أنه مفعول به وتابع، مما يولد لديه سلوك الطاعة العمياء أو الانسحاب واللامبالاة." },
+            { id: 49, type: "chapters", question: "المدرسة في جوهرها معزولة تماماً عن الحراك السياسي والاجتماعي، ولا تعكس نهائياً ثقافة المجتمع المحيط بها.", answer: false, exp: "خطأ؛ العلاقة جدلية تفاعلية؛ المدرسة هي صورة وانعكاس حقيقي لما يسود المجتمع من مناخ، وهي مسؤولة أيضاً عن تغيير ثقافته." },
+            { id: 50, type: "chapters", question: "الفكر الجدلي عند هيجل يسير على إيقاع ثلاثي يتكون من: الإيجاب، السلب، والتأليف بينهما عبر صراع الأفكار.", answer: true, exp: "صحيح؛ هذا الإيقاع الثلاثي الجدلي هو الذي يثري الفكر ويحرك الأفكار من الجمود والمسلمات إلى التطور والإبداع." }
+        ];
+
+        // المتغيرات الحركية للتطبيق
+        let currentQuestionsList = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctAnswersCount = 0;
+        let incorrectAnswersCount = 0;
+        let selectedMode = '';
+
+        // نظام الصوت التفاعلي المدمج (Web Audio API)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            try {
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    // نغمة حماسية مبهجة متصاعدة للإجابة الصحيحة
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    oscillator.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+                    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    oscillator.start();
+                    oscillator.stop(audioCtx.currentTime + 0.25);
+                } else if (type === 'incorrect') {
+                    // نغمة تنبيهية منخفضة للإجابة الخاطئة
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(150, audioCtx.currentTime); 
+                    oscillator.frequency.setValueAtTime(100, audioCtx.currentTime + 0.15); 
+                    gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    oscillator.start();
+                    oscillator.stop(audioCtx.currentTime + 0.3);
+                }
+            } catch (e) {
+                console.log("Audio Context API is waiting for user interaction.");
+            }
+        }
+
+        // تحويل المظهر (داكن / فاتح)
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('themeToggleBtn');
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                btn.innerHTML = '☀️ الوضع الفاتح';
+            } else {
+                body.classList.add('light-mode');
+                btn.innerHTML = '🌙 الوضع الداكن (الأساسي)';
+            }
+        }
+
+        // التنقل بين الشاشات
+        function showModesScreen() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('modesScreen').classList.remove('hidden');
+        }
+
+        function goBackToStart() {
+            document.getElementById('modesScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+
+        // بدء الاختبار وتجميع الأسئلة بناءً على المسار المختار
+        function startQuiz(mode) {
+            selectedMode = mode;
+            currentQuestionIndex = 0;
+            score = 0;
+            correctAnswersCount = 0;
+            incorrectAnswersCount = 0;
+
+            document.getElementById('explanationBox').classList.add('hidden');
+            enableOptionButtons();
+
+            if (mode === 'midterm') {
+                document.getElementById('questionCategory').innerText = "المسار: أسئلة الدكتور للميد تيرم كاملة (28 سؤالاً)";
+                currentQuestionsList = allQuestionsBank.filter(q => q.type === 'midterm');
+            } else if (mode === 'research_plan') {
+                document.getElementById('questionCategory').innerText = "المسار: اختبار خطة البحث وأدواتها";
+                // جلب أسئلة خطة البحث المخصصة المتنوعة
+                currentQuestionsList = allQuestionsBank.filter(q => q.type === 'research_plan');
+            } else {
+                document.getElementById('questionCategory').innerText = "المسار: اختبار شامل على كل الفصول والميد تيرم";
+                // خلط عشوائي لكافة الأسئلة الـ 50 المتاحة لتقديم تجربة اختبار متكاملة وشاملة
+                currentQuestionsList = [...allQuestionsBank].sort(() => 0.5 - Math.random());
+            }
+
+            document.getElementById('modesScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        // تحميل وعرض السؤال الحالي
+        function loadQuestion() {
+            document.getElementById('explanationBox').classList.add('hidden');
+            enableOptionButtons();
+            resetButtonStyles();
+
+            const currentQuestion = currentQuestionsList[currentQuestionIndex];
+            document.getElementById('questionCounter').innerText = `السؤال ${currentQuestionIndex + 1} من ${currentQuestionsList.length}`;
+            document.getElementById('questionText').innerText = currentQuestion.question;
+
+            // تحديث شريط التقدم الفوقي
+            const progressPercent = (currentQuestionIndex / currentQuestionsList.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+        }
+
+        // استقبال وفحص إجابة المستخدم الإجرائية
+        function submitAnswer(userAnswer) {
+            const currentQuestion = currentQuestionsList[currentQuestionIndex];
+            const isCorrect = (userAnswer === currentQuestion.answer);
+
+            disableOptionButtons();
+
+            const trueBtn = document.getElementById('optionTrue');
+            const falseBtn = document.getElementById('optionFalse');
+
+            // تلوين الأزرار حسب الصحة والخطأ
+            if (currentQuestion.answer === true) {
+                trueBtn.classList.add('correct');
+                if (!isCorrect) falseBtn.classList.add('incorrect');
+            } else {
+                falseBtn.classList.add('correct');
+                if (!isCorrect) trueBtn.classList.add('incorrect');
+            }
+
+            // إظهار صندوق الشرح والتفسير التفاعلي الفوري وتوليد الأصوات
+            const expBox = document.getElementById('explanationBox');
+            const expTitle = document.getElementById('explanationTitle');
+            const expText = document.getElementById('explanationText');
+
+            expBox.classList.remove('hidden');
+            expText.innerText = currentQuestion.exp;
+
+            if (isCorrect) {
+                correctAnswersCount++;
+                playSound('correct');
+                expTitle.innerHTML = "✨ إجابة صحيحة رائعة! التوضيح العلمي:";
+                expBox.className = "explanation-box success";
+            } else {
+                incorrectAnswersCount++;
+                playSound('incorrect');
+                expTitle.innerHTML = "🔹 إجابة خاطئة! الشرح والتصحيح العلمي المعتمَد:";
+                expBox.className = "explanation-box error";
+            }
+        }
+
+        function disableOptionButtons() {
+            document.getElementById('optionTrue').disabled = true;
+            document.getElementById('optionFalse').disabled = true;
+        }
+
+        function enableOptionButtons() {
+            document.getElementById('optionTrue').disabled = false;
+            document.getElementById('optionFalse').disabled = false;
+        }
+
+        function resetButtonStyles() {
+            const trueBtn = document.getElementById('optionTrue');
+            const falseBtn = document.getElementById('optionFalse');
+            trueBtn.className = "option-btn";
+            falseBtn.className = "option-btn";
+        }
+
+        // الانتقال للسؤال التالي أو إنهاء الاختبار
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestionsList.length) {
+                loadQuestion();
+            } else {
+                showResultsScreen();
+            }
+        }
+
+        // حساب التقديرات الأكاديمية بدقة وعرض شاشة النهاية
+        function showResultsScreen() {
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+
+            const total = currentQuestionsList.length;
+            const finalPercentage = Math.round((correctAnswersCount / total) * 100);
+            
+            document.getElementById('finalScoreText').innerText = `${finalPercentage}%`;
+            document.getElementById('correctStatsNum').innerText = correctAnswersCount;
+            document.getElementById('incorrectStatsNum').innerText = incorrectAnswersCount;
+
+            // تحديد التقدير الأكاديمي بناءً على المجموع والنسبة المئوية المحققة
+            let grade = '';
+            if (finalPercentage >= 90) {
+                grade = 'التقدير: ممتاز مرتفع 🏆';
+            } else if (finalPercentage >= 85) {
+                grade = 'التقدير: ممتاز 🎓';
+            } else if (finalPercentage >= 75) {
+                grade = 'التقدير: جيد جداً ✨';
+            } else if (finalPercentage >= 65) {
+                grade = 'التقدير: جيد 👍';
+            } else if (finalPercentage >= 50) {
+                grade = 'التقدير: مقبول 🧭';
+            } else {
+                grade = 'التقدير: غير مجتاز (راسب) 🎯 بحاجة لإعادة المراجعة والفهم';
+            }
+            document.getElementById('finalGradeText').innerText = grade;
+        }
+
+        // إعادة تشغيل التطبيق بالكامل من جديد
+        function restartApp() {
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('remove');
+            location.reload(); // إعادة تدوير الذاكرة الداخلية للبرنامج
+        }
+    </script>
+</body>
+</html>
